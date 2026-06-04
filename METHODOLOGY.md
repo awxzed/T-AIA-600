@@ -1,49 +1,53 @@
 # Méthodologie — Choix techniques
 
+## Langage — Python 3.10
+
+Python est utilisé pour sa large compatibilité avec les outils d'analyse de texte.
+Pas de modèles IA lourds : les romans sont trop grands et la contrainte est CPU uniquement.
+
+| Bibliothèque | Rôle |
+|---|---|
+| `nltk` | Découper le texte en mots/phrases, retirer les mots courants |
+| `scikit-learn` | Représenter les mots en chiffres, mesurer la similarité entre textes |
+| `numpy` | Calculs mathématiques |
+| `requests` | Télécharger les livres depuis Gutenberg |
+
+---
+
 ## Diversité lexicale (`--lexdiv`)
 
-**Méthode choisie : calcul statistique direct**
+Le texte est découpé en mots, puis on calcule 6 indicateurs (ex : nombre de mots uniques sur total).
 
-Je tokenise le texte avec NLTK (`word_tokenize`), je filtre les vrais mots avec `.isalpha()`, puis je compte les fréquences avec un dictionnaire Python pour calculer 6 métriques.
-
-**Pourquoi ce choix ?**
-Simple, rapide, aucune dépendance lourde. Les métriques sont calculées en une seule passe sur le texte.
-
-**Limites**
-Le TTR (Type-Token Ratio) est biaisé par la longueur du texte : plus un livre est long, plus le TTR baisse mécaniquement, même si l'auteur a un vocabulaire riche. Une alternative plus robuste serait le MSTTR (Moving-Average TTR) qui calcule le TTR sur des fenêtres glissantes de taille fixe.
+**Limite :** plus le texte est long, plus le score baisse — même si l'auteur a un grand vocabulaire.
 
 ---
 
 ## Résumé (`--summarize`)
 
-**Méthode choisie : extractive — TextRank**
+On mesure à quel point chaque phrase ressemble aux autres. Les phrases les plus *représentatives* du texte sont gardées (5 au total). Aucun texte n'est inventé, on sélectionne des phrases existantes.
 
-TextRank sélectionne les phrases les plus importantes du texte sans en générer de nouvelles. Le pipeline :
-1. Découpage en phrases (NLTK)
-2. Représentation de chaque phrase en vecteur TF-IDF (scikit-learn)
-3. Calcul de la similarité cosine entre chaque paire de phrases
-4. Algorithme PageRank pour scorer chaque phrase
-5. Sélection des 5 meilleures phrases dans leur ordre d'apparition
-
-**Pourquoi ce choix ?**
-- Aucun modèle lourd, tourne sur CPU, résultat déterministe
-- Fidèle au texte original (pas d'hallucination possible)
-- Implémentation compréhensible et justifiable
-
-**Alternatives explorées**
-
-| Méthode | Pourquoi écartée |
-|---|---|
-| Résumé abstractif (T5, BART, GPT) | Modèles lourds, interdits par les contraintes du projet |
-| Bibliothèque `sumy` | Même principe que TextRank mais boîte noire |
-| Clustering K-Means sur TF-IDF | Plus complexe à implémenter pour un résultat similaire |
-| LSA (Latent Semantic Analysis) | Moins intuitif, avantage marginal sur de la fiction |
-
-**Limites**
-TextRank favorise les phrases similaires à beaucoup d'autres. Une phrase stylistiquement unique ou une réplique clé peut être ignorée. L'approche est plus efficace sur des textes informatifs que sur des romans.
+**Limite :** les phrases marquantes mais atypiques peuvent être ignorées. Le résultat peut sembler décousu.
 
 ---
 
-## Système de cache
+## Thèmes (`--topics`) — à faire
 
-Chaque résultat est sauvegardé dans `cache/results/{book_id}_{tache}.json` après le premier calcul. Les textes bruts sont mis en cache dans `cache/books/{book_id}.txt`. Cela évite de retélécharger ou de recalculer à chaque exécution.
+On regroupe les phrases par thème automatiquement, puis on affiche les 10 mots les plus représentatifs de chaque groupe.
+
+---
+
+## Personnages et lieux (`--entities`) — à faire
+
+On détecte automatiquement les noms de personnes, pays et villes dans le texte via la bibliothèque spaCy.
+
+---
+
+## Livres similaires (`--similar`) — à faire
+
+On compare le contenu de chaque livre de la collection (21 livres) et on retourne les 5 les plus proches du livre demandé.
+
+---
+
+## Cache
+
+Les résultats sont sauvegardés localement pour éviter de tout recalculer à chaque fois.

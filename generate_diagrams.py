@@ -81,78 +81,78 @@ def main():
     print("[...] Generating pipeline diagrams...")
 
     draw_pipeline(
-        title="Pipeline — Lexical Diversity (--lexdiv)",
+        title="Pipeline — Diversité lexicale (--lexdiv)",
         steps=[
-            ("Raw text",        "Gutenberg plain text"),
+            ("Texte brut",      "Texte Gutenberg"),
             ("Tokenisation",    "nltk.word_tokenize"),
-            ("Filter & lower",  "alpha only, lowercase"),
-            ("Frequency map",   "word → count"),
-            ("Base metrics",    "tok, typ, hap\nttr, mwl, mwf"),
-            ("Bonus metrics",   "Guiraud, Herdan\nYule, Maas, MATTR…"),
-            ("Cache + Output",  "JSON → cache/results/"),
+            ("Filtre & minus.", "alpha seulement\nminuscules"),
+            ("Fréquences",      "mot → comptage"),
+            ("Métriques base",  "tok, typ, hap\nttr, mwl, mwf"),
+            ("Métriques bonus", "Guiraud, Herdan\nYule, Maas, MATTR…"),
+            ("Cache + Sortie",  "JSON → cache/results/"),
         ],
         filename="pipeline_lexdiv.png",
-        notes="MATTR/MSTTR use a sliding window of 100 tokens to correct TTR length bias.",
+        notes="MATTR/MSTTR utilisent une fenêtre glissante de 100 tokens pour corriger le biais de longueur du TTR.",
     )
 
     draw_pipeline(
-        title="Pipeline — Topic Modeling (--topics)",
+        title="Pipeline — Modélisation thématique (--topics)",
         steps=[
-            ("Raw text",        "Gutenberg plain text"),
-            ("Chunking",        "1 000-word blocks"),
-            ("TF-IDF",          "sklearn, 2 000 features\nstop words removed"),
+            ("Texte brut",      "Texte Gutenberg"),
+            ("Découpage",       "blocs de 1 000 mots"),
+            ("TF-IDF",          "sklearn, 2 000 features\nstop words supprimés"),
             ("NMF",             "5 topics\nn_components=5"),
-            ("Top-10 words",    "per topic component"),
-            ("Cache + Output",  "JSON → cache/results/"),
+            ("Top-10 mots",     "par composante topic"),
+            ("Cache + Sortie",  "JSON → cache/results/"),
         ],
         filename="pipeline_topics.png",
-        notes="NMF chosen over LDA: faster, more stable on small corpora, cleaner topics.",
+        notes="NMF choisi plutôt que LDA : plus rapide, plus stable sur petits corpus, topics plus nets.",
     )
 
     draw_pipeline(
-        title="Pipeline — Named Entity Recognition (--entities)",
+        title="Pipeline — Reconnaissance d'entités nommées (--entities)",
         steps=[
-            ("Raw text",        "Gutenberg plain text"),
-            ("Sent. tokenise",  "nltk.sent_tokenize"),
-            ("Word tokenise",   "nltk.word_tokenize"),
+            ("Texte brut",      "Texte Gutenberg"),
+            ("Tokenis. phrases","nltk.sent_tokenize"),
+            ("Tokenis. mots",   "nltk.word_tokenize"),
             ("POS tagging",     "nltk.pos_tag"),
-            ("NNP sequences",   "skip sent-initial word"),
-            ("Filter",          "regex + blacklist"),
-            ("Classify",        "location keywords\nvs. person"),
-            ("Cache + Output",  "top-10 each · JSON"),
+            ("Séq. NNP",        "skip 1er mot phrase"),
+            ("Filtrage",        "regex + blacklist"),
+            ("Classification",  "mots-clés géo.\nvs. personnage"),
+            ("Cache + Sortie",  "top-10 chaque · JSON"),
         ],
         filename="pipeline_entities.png",
-        notes="ne_chunk skipped (too slow ~1s/sentence); POS tagging gives comparable results in seconds.",
+        notes="ne_chunk ignoré (trop lent ~1s/phrase) ; le POS tagging seul donne des résultats comparables en quelques secondes.",
     )
 
     draw_pipeline(
-        title="Pipeline — Book Summarization (--summarize)",
+        title="Pipeline — Résumé automatique (--summarize)",
         steps=[
-            ("Raw text",        "Gutenberg plain text"),
-            ("Sentence split",  "nltk.sent_tokenize"),
-            ("TF-IDF matrix",   "sentences × terms"),
-            ("Cosine sim.",     "sentence × sentence\nsimilarity matrix"),
-            ("PageRank",        "TextRank algorithm\n(scipy / numpy)"),
-            ("Top-5 sentences", "sorted by score"),
-            ("Cache + Output",  "string · JSON"),
+            ("Texte brut",      "Texte Gutenberg"),
+            ("Découpe phrases", "nltk.sent_tokenize"),
+            ("Matrice TF-IDF",  "phrases × termes"),
+            ("Sim. cosine",     "matrice phrase\n× phrase"),
+            ("PageRank",        "algorithme TextRank\n(scipy / numpy)"),
+            ("Top-5 phrases",   "triées par score"),
+            ("Cache + Sortie",  "string · JSON"),
         ],
         filename="pipeline_summarize.png",
-        notes="Extractive TextRank: no heavy model, fast, deterministic. Limit: may feel disjointed.",
+        notes="TextRank extractif : aucun modèle lourd, rapide, déterministe. Limite : peut sembler décousu.",
     )
 
     draw_pipeline(
-        title="Pipeline — Books Similarity (--similar)",
+        title="Pipeline — Similarité entre livres (--similar)",
         steps=[
-            ("21 books",        "fetch / cache all"),
+            ("21 livres",       "téléchargement\n/ cache"),
             ("TF-IDF corpus",   "5 000 features\nstop words, min_df=2"),
-            ("TF-IDF matrix",   "books × terms"),
-            ("Cosine sim.",     "target vs. all books"),
-            ("Rank",            "sort descending\nexclude self"),
-            ("Top-5 titles",    "by similarity score"),
-            ("Cache + Output",  "list[str] · JSON"),
+            ("Matrice TF-IDF",  "livres × termes"),
+            ("Sim. cosine",     "livre cible vs. tous"),
+            ("Classement",      "tri décroissant\nexclure soi-même"),
+            ("Top-5 titres",    "par score similarité"),
+            ("Cache + Sortie",  "list[str] · JSON"),
         ],
         filename="pipeline_similar.png",
-        notes="Cosine similarity is length-invariant, making it robust across books of different sizes.",
+        notes="La similarité cosine est insensible à la longueur des textes, ce qui la rend robuste sur des livres de tailles différentes.",
     )
 
     print("[done] All diagrams saved to exports/diagrams/")

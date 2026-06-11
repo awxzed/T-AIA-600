@@ -88,24 +88,38 @@ def fetch_book_metadata(book_id):
 
     if os.path.exists(cache_path):
         with open(cache_path, "r", encoding="utf-8") as f:
-            return json.load(f)
+            cached = json.load(f)
+        if "cover_url" in cached:
+            return cached
 
     try:
         response = requests.get(f"https://gutendex.com/books/{book_id}", timeout=10)
         response.raise_for_status()
         data = response.json()
 
-        authors = ", ".join(a["name"] for a in data.get("authors", []))
-        subjects = data.get("bookshelves") or data.get("subjects", [])
+        authors     = ", ".join(a["name"] for a in data.get("authors", []))
+        subjects    = data.get("bookshelves") or data.get("subjects", [])
         bookshelves = ", ".join(subjects[:3]) if subjects else "Unknown"
 
+        cover_url = ""
+        for fmt_key, fmt_url in data.get("formats", {}).items():
+            if "image" in fmt_key or fmt_url.endswith(".jpg") or fmt_url.endswith(".png"):
+                cover_url = fmt_url
+                break
+
         metadata = {
-            "id": str(book_id),
-            "authors": authors or "Unknown",
+            "id":          str(book_id),
+            "authors":     authors or "Unknown",
             "bookshelves": bookshelves,
+            "cover_url":   cover_url,
         }
     except Exception:
-        metadata = {"id": str(book_id), "authors": "Unknown", "bookshelves": "Unknown"}
+        metadata = {
+            "id":          str(book_id),
+            "authors":     "Unknown",
+            "bookshelves": "Unknown",
+            "cover_url":   "",
+        }
 
     with open(cache_path, "w", encoding="utf-8") as f:
         json.dump(metadata, f, ensure_ascii=False)

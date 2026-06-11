@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Book Card – 11</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Georgia, serif;
+      max-width: 860px;
+      margin: 40px auto;
+      padding: 24px;
+      color: #222;
+      background: #fafafa;
+    }
+    header {
+      display: flex;
+      align-items: flex-start;
+      gap: 24px;
+      margin-bottom: 32px;
+      border-bottom: 3px solid #1a1a5e;
+      padding-bottom: 20px;
+    }
+    .cover {
+      max-width: 130px;
+      max-height: 180px;
+      object-fit: cover;
+      border-radius: 4px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.3);
+    }
+    .book-title { font-size: 1.6rem; color: #1a1a5e; margin-bottom: 6px; }
+    .book-meta  { color: #555; font-size: 0.95rem; line-height: 1.6; }
+    h2 {
+      color: #1a1a5e;
+      font-size: 1.1rem;
+      margin: 28px 0 10px;
+      border-left: 4px solid #2244aa;
+      padding-left: 10px;
+    }
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 8px;
+    }
+    .metric {
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+    }
+    .label { font-size: 0.75rem; color: #888; margin-bottom: 4px; }
+    .value { font-size: 1rem; font-weight: bold; color: #1a1a5e; }
+    .summary {
+      background: #fffde7;
+      border-left: 4px solid #f9a825;
+      padding: 14px 16px;
+      font-style: italic;
+      line-height: 1.7;
+    }
+    ul { padding-left: 20px; line-height: 1.8; }
+    footer {
+      margin-top: 40px;
+      color: #aaa;
+      font-size: 0.75rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    
+    <div>
+      <div class="book-title">11</div>
+      <div class="book-meta">
+        <strong>Authors:</strong> Unknown<br>
+        <strong>Bookshelves:</strong> Unknown
+      </div>
+    </div>
+  </header>
+
+  <h2>Lexical Diversity — Base Metrics</h2>
+  <div class="metrics-grid"><div class="metric"><span class="label">Tokens (tok)</span><span class="value">26710</span></div><div class="metric"><span class="label">Types (typ)</span><span class="value">2488</span></div><div class="metric"><span class="label">Hapax (hap)</span><span class="value">1067</span></div><div class="metric"><span class="label">TTR</span><span class="value">0.0931</span></div><div class="metric"><span class="label">Mean word length</span><span class="value">3.9301</span></div><div class="metric"><span class="label">Mean word freq</span><span class="value">10.7355</span></div></div>
+
+  <h2>Lexical Diversity — Advanced Metrics</h2>
+  <div class="metrics-grid"><div class="metric"><span class="label">Guiraud's R</span><span class="value">15.2235</span></div><div class="metric"><span class="label">Herdan's C</span><span class="value">0.7671</span></div><div class="metric"><span class="label">Yule's K</span><span class="value">105.3293</span></div><div class="metric"><span class="label">Yule's I</span><span class="value">0.0095</span></div><div class="metric"><span class="label">Maas's a²</span><span class="value">0.0228</span></div><div class="metric"><span class="label">Dugast's U²</span><span class="value">43.771</span></div><div class="metric"><span class="label">Rarity</span><span class="value">0.0399</span></div><div class="metric"><span class="label">MSTTR</span><span class="value">0.6838</span></div><div class="metric"><span class="label">MATTR</span><span class="value">0.6855</span></div></div>
+
+  <h2>Topics</h2>
+  <ul><li><strong>Topic 1:</strong> caterpillar, duchess, door, like, way, rabbit, footman, see, cat, oh</li>
+<li><strong>Topic 2:</strong> gryphon, turtle, mock, dance, join, sea, beautiful, soup, whiting, lobsters</li>
+<li><strong>Topic 3:</strong> hatter, dormouse, march, hare, tea, butter, well, cat, mad, draw</li>
+<li><strong>Topic 4:</strong> king, queen, jury, rabbit, court, witness, majesty, white, knave, soldiers</li>
+<li><strong>Topic 5:</strong> mouse, dodo, lory, race, cats, dry, beg, birds, soon, swam</li>
+</ul>
+
+  <h2>Named Entities</h2>
+  <p><strong>Characters:</strong> Alice, Queen, King, Gryphon, Mock Turtle, Hatter, Dormouse, Duchess, March Hare, Mouse</p>
+  <p style="margin-top:6px"><strong>Locations:</strong> –</p>
+
+  <h2>Summary</h2>
+  <div class="summary">“That would be grand, certainly,” said Alice thoughtfully: “but then—I
+
+shouldn’t be hungry for it, you know.”
+
+
+
+“Not at first, perhaps,” said the Hatter: “but you could keep it to
+
+half-past one as long as you liked.”
+
+
+
+“Is that the way _you_ manage?” Alice asked. “They couldn’t have done that, you know,” Alice gently remarked;
+
+“they’d have been ill.”
+
+
+
+“So they were,” said the Dormouse; “_very_ ill.”
+
+
+
+Alice tried to fancy to herself what such an extraordinary way of
+
+living would be like, but it puzzled her too much, so she went on: “But
+
+why did they live at the bottom of a well?”
+
+
+
+“Take some more tea,” the March Hare said to Alice, very earnestly. Then the Queen left off, quite out of breath, and said to Alice, “Have
+
+you seen the Mock Turtle yet?”
+
+
+
+“No,” said Alice. At last the Mock Turtle recovered his voice, and, with tears
+
+running down his cheeks, he went on again:—
+
+
+
+“You may not have lived much under the sea—” (“I haven’t,” said
+
+Alice)—“and perhaps you were never even introduced to a lobster—”
+
+(Alice began to say “I once tasted—” but checked herself hastily, and
+
+said “No, never”) “—so you can have no idea what a delightful thing a
+
+Lobster Quadrille is!”
+
+
+
+“No, indeed,” said Alice. “Would you like to see a little of it?” said the Mock Turtle.</div>
+
+  <h2>Similar Books</h2>
+  <ul><li>Through the Looking-Glass</li><li>Treasure Island</li><li>The Adventures of Sherlock Holmes</li><li>The Secret Garden</li><li>The Jungle Book</li></ul>
+
+  <footer>Generated by Bookworm NLP Engine</footer>
+</body>
+</html>

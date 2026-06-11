@@ -1,53 +1,49 @@
-# Méthodologie — Choix techniques
+# Méthodologie
 
-## Langage — Python 3.10
+## Outils
 
-Python est utilisé pour sa large compatibilité avec les outils d'analyse de texte.
-Pas de modèles IA lourds : les romans sont trop grands et la contrainte est CPU uniquement.
-
-| Bibliothèque | Rôle |
-|---|---|
-| `nltk` | Découper le texte en mots/phrases, retirer les mots courants |
-| `scikit-learn` | Représenter les mots en chiffres, mesurer la similarité entre textes |
-| `numpy` | Calculs mathématiques |
-| `requests` | Télécharger les livres depuis Gutenberg |
+`nltk` — tokenisation · `scikit-learn` — TF-IDF, NMF, cosine · `numpy` — calculs · `requests` — téléchargement
 
 ---
 
-## Diversité lexicale (`--lexdiv`)
+## `--lexdiv` — Diversité lexicale
 
-Le texte est découpé en mots, puis on calcule 6 indicateurs (ex : nombre de mots uniques sur total).
+Tokenisation → comptage des fréquences → calcul des métriques.
 
-**Limite :** plus le texte est long, plus le score baisse — même si l'auteur a un grand vocabulaire.
-
----
-
-## Résumé (`--summarize`)
-
-On mesure à quel point chaque phrase ressemble aux autres. Les phrases les plus *représentatives* du texte sont gardées (5 au total). Aucun texte n'est inventé, on sélectionne des phrases existantes.
-
-**Limite :** les phrases marquantes mais atypiques peuvent être ignorées. Le résultat peut sembler décousu.
+Le TTR de base baisse mécaniquement avec la longueur du texte. Les métriques avancées (Guiraud, Herdan, MATTR, MSTTR…) corrigent ce biais en travaillant sur des fenêtres de 100 mots ou en utilisant des formules logarithmiques.
 
 ---
 
-## Thèmes (`--topics`) — à faire
+## `--summarize` — Résumé (TextRank)
 
-On regroupe les phrases par thème automatiquement, puis on affiche les 10 mots les plus représentatifs de chaque groupe.
+Chaque phrase est vectorisée en TF-IDF. On calcule la similarité entre toutes les paires, puis PageRank sélectionne les 5 phrases les plus "centrales".
 
----
-
-## Personnages et lieux (`--entities`) — à faire
-
-On détecte automatiquement les noms de personnes, pays et villes dans le texte via la bibliothèque spaCy.
+Méthode légère, sans modèle lourd. Limite : peut sembler décousu. Les modèles abstractifs (T5, BART) seraient meilleurs mais sont interdits par le sujet.
 
 ---
 
-## Livres similaires (`--similar`) — à faire
+## `--topics` — Thèmes (NMF)
 
-On compare le contenu de chaque livre de la collection (21 livres) et on retourne les 5 les plus proches du livre demandé.
+Texte découpé en blocs → TF-IDF → NMF → 10 mots par topic.
+
+NMF choisi sur LDA : topics plus nets, plus rapide, plus stable sur de petits corpus.
 
 ---
 
-## Cache
+## `--entities` — Entités nommées
 
-Les résultats sont sauvegardés localement pour éviter de tout recalculer à chaque fois.
+POS tagging → extraction des séquences NNP → classification lieu/personnage par mots-clés géographiques.
+
+`ne_chunk` (NLTK) était trop lent (~1s/phrase). Le POS tagging seul donne des résultats comparables en quelques secondes.
+
+---
+
+## `--similar` — Similarité
+
+TF-IDF sur les 21 livres → similarité cosine → 5 plus proches. La cosine est insensible à la longueur des textes.
+
+---
+
+## `--export` — Export HTML *(bonus)*
+
+Génère une fiche HTML complète avec couverture (API Gutendex), métriques, topics, entités, résumé et livres similaires.

@@ -1,15 +1,4 @@
 #!/usr/bin/env python3
-"""
-bookworm.py - NLP engine for Project Gutenberg books.
-
-Usage examples:
-  python bookworm.py --lexdiv 11
-  python bookworm.py --topics 11
-  python bookworm.py --entities 11
-  python bookworm.py --summarize 11
-  python bookworm.py --similar 11
-  python bookworm.py --card 11
-"""
 
 import argparse
 import json
@@ -27,12 +16,13 @@ def _build_parser() -> argparse.ArgumentParser:
         ),
     )
     group = parser.add_mutually_exclusive_group(required=True)
-    group.add_argument("--lexdiv", type=int, metavar="ID", help="Lexical diversity metrics")
-    group.add_argument("--topics", type=int, metavar="ID", help="Topic modeling (top words per section)")
-    group.add_argument("--entities", type=int, metavar="ID", help="Named entity recognition (characters & locations)")
+    group.add_argument("--lexdiv",    type=int, metavar="ID", help="Lexical diversity metrics")
+    group.add_argument("--topics",    type=int, metavar="ID", help="Topic modeling (top words per section)")
+    group.add_argument("--entities",  type=int, metavar="ID", help="Named entity recognition (characters & locations)")
     group.add_argument("--summarize", type=int, metavar="ID", help="Extractive summary (TextRank)")
-    group.add_argument("--similar", type=int, metavar="ID", help="5 most similar books by cosine similarity")
-    group.add_argument("--card", type=int, metavar="ID", help="Full book card (all of the above)")
+    group.add_argument("--similar",   type=int, metavar="ID", help="5 most similar books by cosine similarity")
+    group.add_argument("--card",      type=int, metavar="ID", help="Full book card (all of the above)")
+    group.add_argument("--export",    type=int, metavar="ID", help="[BONUS] Export book card as HTML file")
     return parser
 
 
@@ -50,33 +40,51 @@ def main() -> None:
     try:
         if args.lexdiv is not None:
             from src.lexdiv import compute_lexdiv
-            text = fetch_book_text(args.lexdiv)
+            print(f"[...] Calcul de la diversité lexicale pour le livre {args.lexdiv}…", file=sys.stderr)
+            text   = fetch_book_text(args.lexdiv)
             result = compute_lexdiv(args.lexdiv, text)
+            print("[done] Diversité lexicale calculée.", file=sys.stderr)
 
         elif args.topics is not None:
             from src.topics import compute_topics
-            text = fetch_book_text(args.topics)
+            print(f"[...] Extraction des thèmes pour le livre {args.topics}…", file=sys.stderr)
+            text   = fetch_book_text(args.topics)
             result = compute_topics(args.topics, text)
+            print("[done] Thèmes extraits.", file=sys.stderr)
 
         elif args.entities is not None:
             from src.entities import extract_entities
-            text = fetch_book_text(args.entities)
+            print(f"[...] Extraction des entités nommées pour le livre {args.entities}…", file=sys.stderr)
+            text   = fetch_book_text(args.entities)
             result = extract_entities(args.entities, text)
+            print("[done] Entités extraites.", file=sys.stderr)
 
         elif args.summarize is not None:
             from src.summarize import summarize
-            text = fetch_book_text(args.summarize)
+            print(f"[...] Résumé du livre {args.summarize} en cours…", file=sys.stderr)
+            text   = fetch_book_text(args.summarize)
             result = summarize(args.summarize, text)
+            print("[done] Résumé généré.", file=sys.stderr)
 
         elif args.similar is not None:
             from src.similarity import get_similar
-            print("[info] Downloading all 21 reference books (first run only)…", file=sys.stderr)
+            print(f"[...] Recherche de livres similaires au livre {args.similar} (premier lancement : téléchargement des 21 livres)…", file=sys.stderr)
             result = get_similar(args.similar, fetch_book_text)
+            print("[done] Livres similaires trouvés.", file=sys.stderr)
 
         elif args.card is not None:
             from src.card import build_card
-            print("[info] Building full book card…", file=sys.stderr)
+            print(f"[...] Construction de la fiche du livre {args.card}…", file=sys.stderr)
             result = build_card(args.card)
+            print("[done] Fiche du livre générée.", file=sys.stderr)
+
+        elif args.export is not None:
+            from src.card   import build_card
+            from src.export import export_card_html
+            print(f"[...] Génération de la fiche HTML pour le livre {args.export}…", file=sys.stderr)
+            card   = build_card(args.export)
+            result = export_card_html(args.export, card)
+            print("[done] Fiche HTML exportée.", file=sys.stderr)
 
     except ValueError as exc:
         print(f"[error] {exc}", file=sys.stderr)
